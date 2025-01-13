@@ -1,66 +1,42 @@
-## Foundry
+## LibSkill
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Add to your project (requires [foundry](https://book.getfoundry.sh/)):
 
-Foundry consists of:
-
--   **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
--   **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
--   **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
--   **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
+```bash
+forge install <>
 ```
 
-### Test
+---
 
-```shell
-$ forge test
-```
+# Usage
 
-### Format
+```solidity
+import {LibSkill, Rating} from "solskill/LibSkill.sol";
 
-```shell
-$ forge fmt
-```
+contract ExampleGame {
+    mapping(address => Rating) public ratingOf;
 
-### Gas Snapshots
+    function init() public {
+        ratingOf[msg.sender] = LibSkill.rating();
+    }
 
-```shell
-$ forge snapshot
-```
+    function fight(address opponent) public {
+        require(ratingOf[opponent].mu > 0, "opponent not initialized");
 
-### Anvil
+        bool isWin = uint256(blockhash(block.number - 1)) % 2 == 0;
 
-```shell
-$ anvil
-```
+        Rating[] memory ratings = new Rating[](2);
+        ratings[0] = ratingOf[msg.sender];
+        ratings[1] = ratingOf[opponent];
 
-### Deploy
+        uint256[] memory ranks = new uint256[](2);
+        ranks[0] = isWin ? 0 : 1;
+        ranks[1] = isWin ? 1 : 0;
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
+        Rating[] memory nextRatings = LibSkill.updateRatings(ratings, ranks);
+        ratingOf[msg.sender] = nextRatings[0];
+        ratingOf[opponent] = nextRatings[1];
+    }
+}
 
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
 ```
